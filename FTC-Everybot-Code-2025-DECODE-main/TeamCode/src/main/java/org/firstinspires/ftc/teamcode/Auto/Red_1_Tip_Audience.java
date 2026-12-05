@@ -26,7 +26,7 @@ public class Red_1_Tip_Audience extends OpMode {
 
     private int pathState;
     private final Pose startPose = new Pose(55, 9, Math.toRadians(90));
-    private final Pose scorePose = new Pose(61.80, 10.17, Math.toRadians(90));
+    private final Pose scorePose = Constants.RED_AUDIENCE_SHOOT_POSE;
     // launches
     private final Pose RotationPose = new Pose(14.11, 31.75, Math.toRadians(270));
 
@@ -71,13 +71,15 @@ public class Red_1_Tip_Audience extends OpMode {
 
             case 1:
                 if (!follower.isBusy()) {
+                    // outtake so a stray ball can't fall into the catapult
+                    robot.startShotOuttake();
                     setPathState(2);
                 }
                 break;
 
             case 2:
                 // wait before the shot
-                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_SHOT_WAIT) {
+                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_PRE_SHOT_OUTTAKE_TIME) {
                     // launches
                     robot.catapult.launch();
                     setPathState(3);

@@ -20,6 +20,9 @@ public class Catapult {
         right = hardwareMap.get(DcMotor.class, Constants.RIGHT_CATAPULT_NAME);
         left.setDirection(DcMotor.Direction.FORWARD);
         right.setDirection(DcMotor.Direction.REVERSE);
+        // raw power, no encoder velocity control (RUN_USING_ENCODER would cap the top speed)
+        left.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        right.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         left.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         right.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         hold();

@@ -28,7 +28,7 @@ public class Blue_1_Tip_Scoring extends OpMode {
     private static final boolean isBlue = true;
 
     private final Pose startPose = Constants.alliancePose(new Pose(55, 9, Math.toRadians(90)), isBlue);
-    private final Pose scorePose = Constants.alliancePose(new Pose(61.80, 10.17, Math.toRadians(90)), isBlue);
+    private final Pose scorePose = Constants.alliancePose(Constants.RED_AUDIENCE_SHOOT_POSE, isBlue);
     // launches
     private final Pose RotationPose = Constants.alliancePose(new Pose(14.11, 31.75, Math.toRadians(270)), isBlue);
 
@@ -73,13 +73,15 @@ public class Blue_1_Tip_Scoring extends OpMode {
 
             case 1:
                 if (!follower.isBusy()) {
+                    // outtake so a stray ball can't fall into the catapult
+                    robot.startShotOuttake();
                     setPathState(2);
                 }
                 break;
 
             case 2:
                 // wait before the shot
-                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_SHOT_WAIT) {
+                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_PRE_SHOT_OUTTAKE_TIME) {
                     // launches
                     robot.catapult.launch();
                     setPathState(3);

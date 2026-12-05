@@ -27,8 +27,9 @@ public class Blue_2_Tip_Scoring extends OpMode {
     private int pathState;
     private static final boolean isBlue = true;
 
+    // every pose below is the RED pose from Red_2_Tip_Audience, rotated 180 degrees for blue
     private final Pose startPose = Constants.alliancePose(new Pose(55, 9, Math.toRadians(90)), isBlue);
-    private final Pose AudienceShootPose = Constants.alliancePose(new Pose(61.80, 10.17, Math.toRadians(90)), isBlue);
+    private final Pose AudienceShootPose = Constants.alliancePose(Constants.RED_AUDIENCE_SHOOT_POSE, isBlue);
     // launches
     private final Pose RotationPose = Constants.alliancePose(new Pose(14.11, 31.75, Math.toRadians(270)), isBlue);
 
@@ -44,10 +45,10 @@ public class Blue_2_Tip_Scoring extends OpMode {
     private final Pose IntakeAndDriveEnd = Constants.alliancePose(new Pose(28, 110, Math.toRadians(90)), isBlue);
 // Stop intaking
     // lift arm
-    private final Pose PrepareToShoot = Constants.alliancePose(new Pose(61, 105, Math.toRadians(270)), isBlue);
+    private final Pose PrepareToShoot = Constants.alliancePose(new Pose(61.80, 105, Math.toRadians(270)), isBlue);
 
 
-    private final Pose ScoringShootPose = Constants.alliancePose(new Pose(61.80, 129.74, Math.toRadians(270)), isBlue);
+    private final Pose ScoringShootPose = Constants.alliancePose(Constants.RED_SCORING_SHOOT_POSE, isBlue);
 //shoot
     private final Pose FlowerLineup = Constants.alliancePose(new Pose(46.43, 110.57, Math.toRadians(90)), isBlue);
 // flower arm down
@@ -55,17 +56,23 @@ public class Blue_2_Tip_Scoring extends OpMode {
 
     private final Pose flowerIntake = Constants.alliancePose(new Pose(46.43, 130, Math.toRadians(90)), isBlue);
 
-    private final Pose shimmyRight = Constants.alliancePose(new Pose(46.43, 123, Math.toRadians(90)), isBlue);
-
-    private final Pose shimmyLeft = Constants.alliancePose(new Pose(46.43, 130, Math.toRadians(90)), isBlue);
-// shimmy right after this
-
     private final Pose prepareShoot2 = Constants.alliancePose(new Pose(61.80, 117, Math.toRadians(270)), isBlue);
 //go to scoringshootpose and shoot catapult
 //raise flower arm
-    private final Pose AboutToPark = Constants.alliancePose(new Pose(54.069, 111, Math.toRadians(270)), isBlue);
+    // ---- after the last shot: AboutToPark -> THIRD FLOWER -> endPose ----
+    // TODO: PLACEHOLDER coordinates, replace with the real ones (write them as RED poses)
+    // flower arm down, intake on
+    private final Pose NewFlowerLineup = Constants.alliancePose(new Pose(22,48.6, Math.toRadians(180)), isBlue);
+    // BLUE ONLY: +2 in x and -2 in y after mirroring, to line up with the flower on blue
+    private final Pose NewFlowerPickup = Constants.alliancePose(new Pose(14.45, 48.42, Math.toRadians(180)), isBlue)
+            .plus(new Pose(2, -2, 0));
+    // back away from the flower (between pickup and lineup), then raise the arm
+    // TODO: PLACEHOLDER coordinates, replace with the real ones (RED pose)
+    private final Pose NewFlowerBackup = Constants.alliancePose(new Pose(18, 48.42, Math.toRadians(180)), isBlue);
+    // then drive straight to endPose
+    private final Pose AboutToPark = Constants.alliancePose(new Pose(27,102, Math.toRadians(180)), isBlue);
 
-    private final Pose endPose = Constants.alliancePose(new Pose(11.658,100, Math.toRadians(270)), isBlue);
+    private final Pose endPose = Constants.alliancePose(new Pose(14.5,100, Math.toRadians(180)), isBlue);
     //stop intake
 
 
@@ -75,9 +82,10 @@ public class Blue_2_Tip_Scoring extends OpMode {
     private PathChain flowerAvoidanceToIntakeAndDriveStart, intakeAndDriveStartToEnd;
     private PathChain intakeAndDriveEndToPrepareToShoot, prepareToShootToScoringShoot;
     private PathChain scoringShootToFlowerLineup, flowerLineupToFlowerIntake;
-    private PathChain flowerIntakeToShimmyRight, shimmyRightToShimmyLeft, shimmyLeftToShimmyRight;
-    private PathChain shimmyRightToPrepareShoot2, prepareShoot2ToScoringShoot;
-    private PathChain scoringShootToAboutToPark, aboutToParkToEnd;
+    private PathChain flowerIntakeToPrepareShoot2, prepareShoot2ToScoringShoot;
+    private PathChain scoringShootToAboutToPark, aboutToParkToNewFlowerLineup;
+    private PathChain newFlowerLineupToNewFlowerPickup, newFlowerPickupToNewFlowerBackup;
+    private PathChain newFlowerBackupToEnd;
 
     private PathChain buildLine(Pose from, Pose to) {
         return follower.pathBuilder()
@@ -98,13 +106,13 @@ public class Blue_2_Tip_Scoring extends OpMode {
         prepareToShootToScoringShoot = buildLine(PrepareToShoot, ScoringShootPose);
         scoringShootToFlowerLineup = buildLine(ScoringShootPose, FlowerLineup);
         flowerLineupToFlowerIntake = buildLine(FlowerLineup, flowerIntake);
-        flowerIntakeToShimmyRight = buildLine(flowerIntake, shimmyRight);
-        shimmyRightToShimmyLeft = buildLine(shimmyRight, shimmyLeft);
-        shimmyLeftToShimmyRight = buildLine(shimmyLeft, shimmyRight);
-        shimmyRightToPrepareShoot2 = buildLine(shimmyRight, prepareShoot2);
+        flowerIntakeToPrepareShoot2 = buildLine(flowerIntake, prepareShoot2);
         prepareShoot2ToScoringShoot = buildLine(prepareShoot2, ScoringShootPose);
         scoringShootToAboutToPark = buildLine(ScoringShootPose, AboutToPark);
-        aboutToParkToEnd = buildLine(AboutToPark, endPose);
+        aboutToParkToNewFlowerLineup = buildLine(AboutToPark, NewFlowerLineup);
+        newFlowerLineupToNewFlowerPickup = buildLine(NewFlowerLineup, NewFlowerPickup);
+        newFlowerPickupToNewFlowerBackup = buildLine(NewFlowerPickup, NewFlowerBackup);
+        newFlowerBackupToEnd = buildLine(NewFlowerBackup, endPose);
     }
 
     public void autonomousPathUpdate() {
@@ -117,13 +125,15 @@ public class Blue_2_Tip_Scoring extends OpMode {
 
             case 1:
                 if (!follower.isBusy()) {
+                    // outtake so a stray ball can't fall into the catapult
+                    robot.startShotOuttake();
                     setPathState(2);
                 }
                 break;
 
             case 2:
                 // wait before the shot
-                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_SHOT_WAIT) {
+                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_PRE_SHOT_OUTTAKE_TIME) {
                     // launches
                     robot.catapult.launch();
                     setPathState(3);
@@ -185,9 +195,10 @@ public class Blue_2_Tip_Scoring extends OpMode {
                 break;
 
             case 10:
+                // slow down gradually into IntakeAndDriveEnd so the robot doesn't tip
+                robot.easeInto(IntakeAndDriveEnd);
                 if (!follower.isBusy()) {
-                    // stop intaking, lift arm
-                    robot.intake.off();
+                    // lift arm, keep the intake running while driving to PrepareToShoot
                     robot.arm.up();
                     follower.followPath(intakeAndDriveEndToPrepareToShoot, true);
                     setPathState(11);
@@ -196,6 +207,8 @@ public class Blue_2_Tip_Scoring extends OpMode {
 
             case 11:
                 if (!follower.isBusy()) {
+                    // reached PrepareToShoot, stop intaking
+                    robot.intake.off();
                     follower.followPath(prepareToShootToScoringShoot, true);
                     setPathState(12);
                 }
@@ -203,13 +216,15 @@ public class Blue_2_Tip_Scoring extends OpMode {
 
             case 12:
                 if (!follower.isBusy()) {
+                    // outtake so a stray ball can't fall into the catapult
+                    robot.startShotOuttake();
                     setPathState(13);
                 }
                 break;
 
             case 13:
                 // wait before the shot
-                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_SHOT_WAIT) {
+                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_PRE_SHOT_OUTTAKE_TIME) {
                     // shoot
                     robot.catapult.launch();
                     setPathState(14);
@@ -249,60 +264,64 @@ public class Blue_2_Tip_Scoring extends OpMode {
             case 18:
                 // wait at flower intake
                 if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_FLOWER_WAIT) {
-                    follower.followPath(flowerIntakeToShimmyRight, true);
+                    follower.followPath(flowerIntakeToPrepareShoot2, true);
                     setPathState(19);
                 }
                 break;
 
             case 19:
                 if (!follower.isBusy()) {
-                    follower.followPath(shimmyRightToShimmyLeft, true);
+                    // go to scoring shoot pose
+                    follower.followPath(prepareShoot2ToScoringShoot, true);
                     setPathState(20);
                 }
                 break;
 
             case 20:
                 if (!follower.isBusy()) {
+                    // outtake so a stray ball can't fall into the catapult
+                    robot.startShotOuttake();
                     setPathState(21);
                 }
                 break;
 
             case 21:
-                // wait at shimmy left
-                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_FLOWER_WAIT) {
-                    // shimmy right after this
-                    follower.followPath(shimmyLeftToShimmyRight, true);
+                // wait before the shot
+                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_PRE_SHOT_OUTTAKE_TIME) {
+                    // shoot catapult
+                    robot.catapult.launch();
                     setPathState(22);
                 }
                 break;
 
             case 22:
-                if (!follower.isBusy()) {
-                    // second shimmy left
-                    follower.followPath(shimmyRightToShimmyLeft, true);
+                if (robot.isShotFiredAndSettled()) {
                     setPathState(23);
                 }
                 break;
 
             case 23:
-                if (!follower.isBusy()) {
+                // wait after the shot
+                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_SHOT_WAIT) {
+                    // arm is still down and intake still on
+                    follower.followPath(scoringShootToAboutToPark, true);
                     setPathState(24);
                 }
                 break;
 
             case 24:
-                // wait at shimmy left
-                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_FLOWER_WAIT) {
-                    // second shimmy right
-                    follower.followPath(shimmyLeftToShimmyRight, true);
+                if (!follower.isBusy()) {
+                    follower.followPath(aboutToParkToNewFlowerLineup, true);
                     setPathState(25);
                 }
                 break;
 
             case 25:
                 if (!follower.isBusy()) {
-                    // third shimmy left
-                    follower.followPath(shimmyRightToShimmyLeft, true);
+                    // flower arm down, intake on
+                    robot.arm.down();
+                    robot.intake.in();
+                    follower.followPath(newFlowerLineupToNewFlowerPickup, true);
                     setPathState(26);
                 }
                 break;
@@ -314,68 +333,24 @@ public class Blue_2_Tip_Scoring extends OpMode {
                 break;
 
             case 27:
-                // wait at shimmy left
+                // wait at the third flower
                 if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_FLOWER_WAIT) {
-                    // third shimmy right
-                    follower.followPath(shimmyLeftToShimmyRight, true);
+                    // back away from the flower with the arm still down
+                    follower.followPath(newFlowerPickupToNewFlowerBackup, true);
                     setPathState(28);
                 }
                 break;
 
             case 28:
                 if (!follower.isBusy()) {
-                    follower.followPath(shimmyRightToPrepareShoot2, true);
+                    // clear of the flower, raise the arm and drive straight to the end pose
+                    robot.arm.up();
+                    follower.followPath(newFlowerBackupToEnd, true);
                     setPathState(29);
                 }
                 break;
 
             case 29:
-                if (!follower.isBusy()) {
-                    // go to scoring shoot pose
-                    follower.followPath(prepareShoot2ToScoringShoot, true);
-                    setPathState(30);
-                }
-                break;
-
-            case 30:
-                if (!follower.isBusy()) {
-                    setPathState(31);
-                }
-                break;
-
-            case 31:
-                // wait before the shot
-                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_SHOT_WAIT) {
-                    // shoot catapult
-                    robot.catapult.launch();
-                    setPathState(32);
-                }
-                break;
-
-            case 32:
-                if (robot.isShotFiredAndSettled()) {
-                    setPathState(33);
-                }
-                break;
-
-            case 33:
-                // wait after the shot
-                if (pathTimer.getElapsedTimeSeconds() > Constants.AUTO_SHOT_WAIT) {
-                    // raise flower arm
-                    robot.arm.up();
-                    follower.followPath(scoringShootToAboutToPark, true);
-                    setPathState(34);
-                }
-                break;
-
-            case 34:
-                if (!follower.isBusy()) {
-                    follower.followPath(aboutToParkToEnd, true);
-                    setPathState(35);
-                }
-                break;
-
-            case 35:
                 if (!follower.isBusy()) {
                     // stop intake
                     robot.intake.off();
@@ -435,6 +410,7 @@ public class Blue_2_Tip_Scoring extends OpMode {
     @Override
     public void start() {
         opmodeTimer.resetTimer();
+        robot.arm.up();
         setPathState(0);
     }
 

@@ -6,10 +6,13 @@ public enum Alliance {
     RED,
     BLUE;
 
+    // same two shooting poses the autos use, blue is red rotated 180 degrees
     public Pose[] targetSetpoints() {
-        return this == RED
-                ? new Pose[] { Constants.RED_TARGET_SETPOINT_1, Constants.RED_TARGET_SETPOINT_2 }
-                : new Pose[] { Constants.BLUE_TARGET_SETPOINT_1, Constants.BLUE_TARGET_SETPOINT_2 };
+        boolean isBlue = this == BLUE;
+        return new Pose[] {
+                Constants.alliancePose(Constants.RED_AUDIENCE_SHOOT_POSE, isBlue),
+                Constants.alliancePose(Constants.RED_SCORING_SHOOT_POSE, isBlue)
+        };
     }
 
     // flips drive direction
